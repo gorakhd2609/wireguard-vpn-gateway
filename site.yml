@@ -1,0 +1,7 @@
+---
+- name: Set up a WireGuard VPN server with ufw and fail2ban
+  hosts: vpn
+  become: true
+  roles:
+    - role: wireguard
+      tags: [wireguard]

@@ -1,0 +1,8 @@
+# Never commit keys or secrets
+*.key
+*.pem
+*.vault
+vault-pass*
+.vault_pass*
+*.retry
+.DS_Store
