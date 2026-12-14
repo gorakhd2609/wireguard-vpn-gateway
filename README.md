@@ -41,7 +41,7 @@ The run prints the **server public key**. You need it for the client.
 1. In the WireGuard app tap **+ → Create from scratch**. It generates a key pair.
 2. Add the phone's **public key** to `inventory/group_vars/vpn.yml`:
    ```yaml
-   wg_peers:
+   wireguard_peers:
      - name: phone
        public_key: "PASTE_PHONE_PUBLIC_KEY_HERE"
        allowed_ip: 10.8.0.2/32
@@ -52,12 +52,12 @@ The run prints the **server public key**. You need it for the client.
 ## Variables (`roles/wireguard/defaults/main.yml`)
 | Variable | Default | Meaning |
 |---|---|---|
-| `wg_port` | `51820` | WireGuard UDP port |
-| `wg_address` | `10.8.0.1/24` | Server address inside the VPN |
-| `wg_subnet` | `10.8.0.0/24` | VPN subnet used for NAT |
-| `wg_peers` | `[]` | List of clients (name, public_key, allowed_ip) |
-| `wg_ssh_port` | `22` | SSH port to allow and protect |
-| `wg_f2b_maxretry` / `wg_f2b_bantime` | `5` / `1h` | fail2ban thresholds |
+| `wireguard_port` | `51820` | WireGuard UDP port |
+| `wireguard_address` | `10.8.0.1/24` | Server address inside the VPN |
+| `wireguard_subnet` | `10.8.0.0/24` | VPN subnet used for NAT |
+| `wireguard_peers` | `[]` | List of clients (name, public_key, allowed_ip) |
+| `wireguard_ssh_port` | `22` | SSH port to allow and protect |
+| `wireguard_f2b_maxretry` / `wireguard_f2b_bantime` | `5` / `1h` | fail2ban thresholds |
 
 ## Verify it works
 ```bash

@@ -1,0 +1,17 @@
+---
+# WireGuard
+wireguard_interface: wg0
+wireguard_port: 51820
+wireguard_address: 10.8.0.1/24
+wireguard_subnet: 10.8.0.0/24
+wireguard_external_interface: "{{ ansible_facts['default_ipv4']['interface'] }}"
+wireguard_private_key_path: /etc/wireguard/server.key
+wireguard_peers: []
+
+# Firewall (ufw)
+wireguard_ssh_port: 22
+
+# fail2ban (protects SSH)
+wireguard_f2b_maxretry: 5
+wireguard_f2b_findtime: 10m
+wireguard_f2b_bantime: 1h

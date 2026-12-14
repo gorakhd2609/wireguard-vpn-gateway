@@ -1,0 +1,9 @@
+# Managed by Ansible. Do not edit by hand.
+[DEFAULT]
+bantime  = {{ wireguard_f2b_bantime }}
+findtime = {{ wireguard_f2b_findtime }}
+maxretry = {{ wireguard_f2b_maxretry }}
+
+[sshd]
+enabled = true
+port    = {{ wireguard_ssh_port }}

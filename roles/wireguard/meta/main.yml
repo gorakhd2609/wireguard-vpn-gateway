@@ -1,0 +1,13 @@
+---
+galaxy_info:
+  author: Gorakh Dorle
+  description: WireGuard VPN server hardened with ufw and fail2ban
+  license: MIT
+  min_ansible_version: "2.14"
+  platforms:
+    - name: Ubuntu
+      versions: [jammy, noble]
+    - name: Debian
+      versions: [bookworm]
+  galaxy_tags: [wireguard, vpn, security, ufw, fail2ban]
+dependencies: []

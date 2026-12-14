@@ -1,0 +1,118 @@
+---
+- name: Check that the OS is Debian or Ubuntu
+  ansible.builtin.assert:
+    that: ansible_facts['os_family'] == 'Debian'
+    fail_msg: This role supports Debian and Ubuntu only.
+
+- name: Install WireGuard, ufw and fail2ban
+  ansible.builtin.apt:
+    name:
+      - wireguard
+      - ufw
+      - fail2ban
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create the WireGuard config directory
+  ansible.builtin.file:
+    path: /etc/wireguard
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Generate the server private key (only once)
+  ansible.builtin.shell: umask 077 && wg genkey > {{ wireguard_private_key_path }}
+  args:
+    creates: "{{ wireguard_private_key_path }}"
+  no_log: true
+
+- name: Read the server private key
+  ansible.builtin.slurp:
+    src: "{{ wireguard_private_key_path }}"
+  register: wireguard_private_key_raw
+  no_log: true
+  changed_when: false
+
+- name: Derive the server public key
+  ansible.builtin.command: wg pubkey
+  args:
+    stdin: "{{ wireguard_private_key_raw['content'] | b64decode }}"
+  register: wireguard_public_key
+  no_log: true
+  changed_when: false
+
+- name: Enable IPv4 forwarding
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_forward
+    value: "1"
+    sysctl_file: /etc/sysctl.d/99-wireguard.conf
+    state: present
+    reload: true
+
+- name: Allow SSH with rate limiting (before enabling the firewall)
+  community.general.ufw:
+    rule: limit
+    port: "{{ wireguard_ssh_port }}"
+    proto: tcp
+
+- name: Allow the WireGuard port
+  community.general.ufw:
+    rule: allow
+    port: "{{ wireguard_port }}"
+    proto: udp
+
+- name: Set ufw to forward routed traffic
+  ansible.builtin.lineinfile:
+    path: /etc/default/ufw
+    regexp: '^DEFAULT_FORWARD_POLICY='
+    line: DEFAULT_FORWARD_POLICY="ACCEPT"
+    mode: "0644"
+  notify: Reload ufw
+
+- name: Set ufw default policies and enable it
+  community.general.ufw:
+    state: enabled
+    default: deny
+    direction: incoming
+
+- name: Allow outgoing traffic by default
+  community.general.ufw:
+    default: allow
+    direction: outgoing
+
+- name: Write the WireGuard server config
+  ansible.builtin.template:
+    src: wg0.conf.j2
+    dest: "/etc/wireguard/{{ wireguard_interface }}.conf"
+    owner: root
+    group: root
+    mode: "0600"
+  diff: false
+  notify: Restart WireGuard
+
+- name: Write the fail2ban SSH jail
+  ansible.builtin.template:
+    src: jail.local.j2
+    dest: /etc/fail2ban/jail.local
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart fail2ban
+
+- name: Enable and start fail2ban
+  ansible.builtin.service:
+    name: fail2ban
+    state: started
+    enabled: true
+
+- name: Enable and start the WireGuard interface
+  ansible.builtin.service:
+    name: "wg-quick@{{ wireguard_interface }}"
+    state: started
+    enabled: true
+
+- name: Show the server public key (needed in each client config)
+  ansible.builtin.debug:
+    msg: "Server public key: {{ wireguard_public_key['stdout'] }}"
